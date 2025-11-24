@@ -1,5 +1,6 @@
 package com.example.fintrack.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -35,6 +36,10 @@ fun HomeScreen(
                 title = {
                     Text("Welcome, ${viewModel.currentUser?.name ?: "User"}")
                 },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
                 actions = {
                     IconButton(onClick = onLogout) {
                         Icon(Icons.Default.ExitToApp, contentDescription = "Logout")
@@ -44,7 +49,8 @@ fun HomeScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = onNavigateToAddTransaction
+                onClick = onNavigateToAddTransaction,
+                containerColor = MaterialTheme.colorScheme.primary
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add Transaction")
             }
@@ -54,7 +60,7 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
@@ -129,6 +135,7 @@ fun HomeScreen(
     }
 }
 
+// --- KOMPONEN PEMBANTU (Wajib ada di file ini atau di file utilitas) ---
 @Composable
 fun SummaryCard(
     title: String,
@@ -138,23 +145,28 @@ fun SummaryCard(
 ) {
     Card(
         modifier = modifier,
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.1f))
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier
+                .padding(16.dp)
+                .fillMaxWidth(),
+            horizontalAlignment = Alignment.Start
         ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,
-                color = color
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = "$${String.format("%.2f", amount)}",
+                text = "$${String.format("%,.2f", amount)}",
                 style = MaterialTheme.typography.headlineSmall,
                 color = color,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.padding(top = 4.dp)
             )
         }
     }
@@ -178,15 +190,25 @@ fun TransactionItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Indikator tipe transaksi (Strip warna)
+            Spacer(
+                modifier = Modifier
+                    .width(4.dp)
+                    .height(30.dp)
+                    .align(Alignment.CenterVertically)
+                    .offset(x = (-8).dp)
+                    .background(color = color)
+            )
+
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = transaction.title,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.SemiBold
                 )
                 Text(
                     text = "${transaction.category} • ${transaction.date}",
@@ -197,10 +219,11 @@ fun TransactionItem(
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.End,
+                modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    text = "${if (isIncome) "+" else "-"}$${String.format("%.2f", transaction.amount)}",
+                    text = "${if (isIncome) "+" else "-"}$${String.format("%,.2f", transaction.amount)}",
                     style = MaterialTheme.typography.titleMedium,
                     color = color,
                     fontWeight = FontWeight.Bold
@@ -208,12 +231,12 @@ fun TransactionItem(
 
                 IconButton(
                     onClick = onDelete,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(32.dp)
                 ) {
                     Icon(
                         Icons.Default.Delete,
                         contentDescription = "Delete",
-                        tint = MaterialTheme.colorScheme.error
+                        tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
                     )
                 }
             }
